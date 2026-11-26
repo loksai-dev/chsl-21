@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHSL 21-Day Sprint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: focused, encouraging, exam-hall serious
+   IDEA: an OMR answer sheet — salmon rules, filled bubbles, roll-number boxes
+   PICTURE: a giant bubble grid of 21 days that fills in as you finish each day
+   COLOUR and TYPE: OMR salmon #e8553f ground, white sheet, ballpoint blue #1f3fbf accent; Archivo 800 + Source Sans 3
+   LAYOUT: countdown + day grid first, then tabs: Today (topics + daily questions), Plan, Tables, Practice, Mocks, Revise */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16110f);--ink:light-dark(#2a1712,#f6ece8);--soft:light-dark(#7a5a52,#c4aaa2);
+--omr:light-dark(#e8553f,#e0624c);--omr2:light-dark(#fde3dd,#3a201a);--pen:light-dark(#1f3fbf,#8ea6ff);--line:light-dark(#f3b9ad,#5a3329);--ok:light-dark(#1d7a46,#6fd39b);--bad:light-dark(#c0261c,#ff8a7d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,52px);font-weight:800;color:#fff}
+h2{font-size:clamp(24px,3vw,32px);font-weight:800;margin-bottom:14px}
+h3{font-size:18px;font-weight:800}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:#e8553f;color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p{margin:10px 0 0;opacity:.95;max-width:44ch}
+.count{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
+.box{background:#fff;color:#2a1712;border-radius:6px;padding:8px 12px;text-align:center;min-width:76px}
+.box b{display:block;font:800 clamp(28px,4vw,40px)/1 Archivo,sans-serif;color:#e8553f}
+.box span{font-size:13px}
+.datef{margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px}
+.datef input{font:16px inherit;padding:8px 10px;border-radius:6px;border:0;min-height:44px}
+.acct{margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.4)}
+.acct button,.acct input{border-color:#fff;background:#fff;color:#2a1712}.acct #logout,.acct #chg{background:transparent;color:#fff}
+.acct input{font:16px "Source Sans 3",sans-serif;min-height:44px;padding:8px 12px;border-radius:8px;border:2px solid #fff;width:13em}
+.acct form{margin-top:10px}.acct p{margin:8px 0 0;font-size:15px}
+.sheet{background:#fff;color:#2a1712;border-radius:10px;padding:18px;box-shadow:0 14px 0 -6px rgba(0,0,0,.15)}
+.sheet .hd{display:flex;justify-content:space-between;font-size:14px;color:#a0412f;border-bottom:2px solid #f3b9ad;padding-bottom:8px;margin-bottom:12px;gap:8px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.bub{aspect-ratio:1;border-radius:50%;border:2px solid #e8553f;display:grid;place-items:center;font:800 15px Archivo,sans-serif;color:#c9452f;background:#fff;cursor:pointer;transition:transform .2s;padding:0;min-height:0}
+.bub.half{background:radial-gradient(circle,#fde3dd 55%,#fff 56%)}
+.bub.done{background:#1f3fbf;border-color:#1f3fbf;color:#fff}
+.bub.now{outline:3px solid #1f3fbf;outline-offset:3px}
+.bub:hover{transform:scale(1.08)}
+.legend{display:flex;gap:14px;font-size:13px;margin-top:12px;flex-wrap:wrap;color:#7a5a52}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid #e8553f;vertical-align:-1px;margin-right:4px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav a{flex:none;padding:14px;color:var(--soft);text-decoration:none;font-weight:700;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav a.on{color:var(--omr);border-color:var(--omr)}
+section[data-v]{display:none}section[data-v].on{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px}
+.card{border:2px solid var(--line);border-radius:10px;padding:16px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--omr2);color:var(--omr);margin-bottom:8px}
+label.task{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--pen);flex:none;margin-top:1px}
+.task.d span{text-decoration:line-through;color:var(--soft)}
+.bar{height:10px;background:var(--omr2);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pen);border-radius:99px;transition:width .4s}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button,select,.in{font:600 16px "Source Sans 3",sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid var(--omr);background:var(--bg);color:var(--ink);cursor:pointer}
+button.p{background:var(--omr);color:#fff}
+button:focus-visible,select:focus-visible,a:focus-visible,.in:focus-visible,.opt:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.in{width:6.5em;cursor:text;font-weight:400}
+.q{border:2px solid var(--line);border-radius:10px;padding:16px;margin-top:14px}
+.q p{margin:0 0 10px;font-weight:600}
+.opt{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:2px solid var(--line);border-radius:8px;margin-top:8px;font-weight:400;background:var(--bg)}
+.opt .o{width:26px;height:26px;border-radius:50%;border:2px solid var(--omr);flex:none;display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--omr)}
+.opt.sel .o{background:var(--pen);border-color:var(--pen);color:#fff}
+.opt.right{border-color:var(--ok);background:light-dark(#e8f6ee,#13291d)}.opt.wrong{border-color:var(--bad)}
+.ex{font-size:15px;color:var(--soft);margin-top:10px}
+.score{font:800 clamp(36px,6vw,56px)/1 Archivo,sans-serif;color:var(--pen)}
+.timer{font:800 22px Archivo,sans-serif;color:var(--omr)}
+table{width:100%;border-collapse:collapse;margin-top:14px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+td{font-variant-numeric:tabular-nums;white-space:nowrap}
+ul.f{margin:6px 0 0;padding-left:20px}ul.f li{margin:4px 0}
+.note{font-size:14px;color:var(--soft)}.muted{color:var(--soft)}
+.tbls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.tb{border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-variant-numeric:tabular-nums}
+.tb h3{color:var(--omr);margin-bottom:6px}
+.tb div{display:flex;justify-content:space-between;font-size:15px;padding:1px 0;border-bottom:1px dotted var(--line)}
+.tb div:last-child{border:0}
+.pw{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:14px}
+.pw div{border:2px solid var(--line);border-radius:8px;padding:8px 12px;display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.pw b{color:var(--omr)}
+.hide .ans{filter:blur(6px);cursor:pointer}.hide .ans.show{filter:none}
+.drill{font:800 clamp(40px,8vw,72px)/1.1 Archivo,sans-serif;color:var(--pen);margin:14px 0}
+.big{width:8em;font-size:22px!important;font-weight:700}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.grid{gap:6px}.bub{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band hero"><div class="wrap">
+  <div>
+    <h1>SSC CHSL Tier 1: 21-day sprint</h1>
+    <p>100 questions, 200 marks, 60 minutes. Four sections of 25: Reasoning, Quant, English, General Awareness. +2 for right, −0.5 for wrong.</p>
+    <div class="count" id="count"></div>
+    <div class="datef"><label for="exd">My exam date</label><input type="date" id="exd" min="2026-11-30" max="2026-12-31"><span>Tier 1 runs 30 Nov – 31 Dec 2026; set your slot from the admit card.</span></div>
+    <div class="acct" id="acct" hidden>
+      <div id="lo"><button type="button" id="loginBtn">Log in with phone to save your progress</button>
+        <form id="ph" class="row" hidden><label for="phn">+91</label><input id="phn" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="10-digit mobile number"><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" placeholder="4–6 digit PIN" aria-label="PIN" style="width:9em"><button id="go">Log in</button></form>
+        <p class="note" id="pinNote" hidden style="color:#fff;opacity:.9">New number? This creates your account with the PIN you type. Remember it: it can't be recovered.</p></div>
+      <div id="li" class="row" hidden><span id="who"></span><button type="button" id="logout">Log out</button></div>
+      <p id="acctMsg" role="status"></p>
+    </div>
+  </div>
+  <div class="sheet" aria-label="21-day progress sheet">
+    <div class="hd"><b>Answer sheet · Day 1 → 21</b><span id="pct"></span></div>
+    <div class="grid" id="grid"></div>
+    <div class="legend"><span><i></i>Not started</span><span><i style="background:#fde3dd"></i>In progress</span><span><i style="background:#1f3fbf;border-color:#1f3fbf"></i>Done</span></div>
+  </div>
+</div></header>
+
+<nav><div class="wrap scroll">
+  <a href="#today">Today</a><a href="#plan">21-day plan</a><a href="#tables">Tables, squares, cubes</a><a href="#practice">Practice</a><a href="#mocks">Mock log</a><a href="#revise">Revise</a><a href="#strategy">Exam strategy</a>
+</div></nav>
+
+<main class="band"><div class="wrap">
+<section data-v="today">
+  <div class="row" style="justify-content:space-between"><h2 id="tdh" style="margin:0"></h2><div class="row"><button id="prev">← Day</button><button id="next">Day →</button></div></div>
+  <div class="bar" style="margin:16px 0"><i id="tdbar"></i></div>
+  <div class="cards" id="tdcards"></div>
+  <h2 style="margin-top:36px" id="iqh">Today's important questions</h2>
+  <p class="muted" id="iqn"></p>
+  <div id="iq"></div>
+</section>
+
+<section data-v="plan"><h2>The 21-day plan</h2><p class="muted">Days 1–14 build every topic, with a mixed revision test on Day 7. Days 15–21 are full mocks, fixing weak spots and revision. Tap a day to open it.</p><div class="cards" id="plancards"></div></section>
+
+<section data-v="tables"><h2>Tables 1–20, squares 1–30, cubes 1–30</h2>
+  <p class="muted">Learn 2 tables, 5 squares and 5 cubes every day. Switch on self-test to blur the answers, then tap an answer to reveal it.</p>
+  <div class="row"><label class="task" style="padding:0"><input type="checkbox" id="hide"><span>Self-test mode (hide answers)</span></label></div>
+  <div id="tblwrap">
+    <h3 style="margin-top:22px">Multiplication tables 1 to 20 (up to × 20)</h3><div class="tbls" id="tbls"></div>
+    <h3 style="margin-top:28px">Squares 1 to 30</h3><div class="pw" id="sq"></div>
+    <h3 style="margin-top:28px">Cubes 1 to 30</h3><div class="pw" id="cu"></div>
+  </div>
+  <div class="card" style="margin-top:28px"><h3>60-second speed drill</h3><p class="note">Type the answer and press Enter. Fast recall here saves minutes in the Quant section.</p>
+    <div class="row"><select id="dk" aria-label="Drill type"><option value="t">Tables (up to 20 × 20)</option><option value="s">Squares (1–30)</option><option value="c">Cubes (1–30)</option><option value="m">All mixed</option></select><button class="p" id="dgo">Start drill</button><span class="timer" id="dt"></span></div>
+    <div class="drill" id="dq">—</div>
+    <form id="df" class="row"><input class="in big" id="da" inputmode="numeric" autocomplete="off" aria-label="Your answer"><button>Check</button><span id="dr" class="muted"></span></form>
+    <p class="note" id="dbest"></p></div>
+</section>
+
+<section data-v="practice"><h2>Random practice set</h2>
+  <p class="muted">10 random questions from the whole bank, 6 minutes (about 36 seconds a question, like the real paper). Scored +2 / −0.5.</p>
+  <div class="row"><label for="sec" class="muted">Section</label><select id="sec"><option value="all">Mixed</option><option>Reasoning</option><option>Quant</option><option>English</option><option>GA</option></select><button class="p" id="start">Start set</button><span class="timer" id="tm"></span></div>
+  <div id="quiz"></div></section>
+
+<section data-v="mocks"><h2>Mock test log</h2>
+  <p class="muted">Enter each full mock's section scores (out of 50). Your weakest section gets the extra hour the next day.</p>
+  <form id="mf" class="row"><input class="in" type="date" id="md" aria-label="Date"><input class="in" type="number" step=".5" min="-12.5" max="50" id="m1" placeholder="Reason" aria-label="Reasoning"><input class="in" type="number" step=".5" min="-12.5" max="50" id="m2" placeholder="Quant" aria-label="Quant"><input class="in" type="number" step=".5" min="-12.5" max="50" id="m3" placeholder="English" aria-label="English"><input class="in" type="number" step=".5" min="-12.5" max="50" id="m4" placeholder="GA" aria-label="GA"><button class="p">Add mock</button></form>
+  <div id="mstat" style="margin-top:14px"></div><table class="stack"><thead><tr><th>Date</th><th>Reasoning</th><th>Quant</th><th>English</th><th>GA</th><th>Total</th><th></th></tr></thead><tbody id="mt"></tbody></table></section>
+
+<section data-v="revise"><h2>Last-minute revision</h2><div class="cards" id="rev"></div></section>
+
+<section data-v="strategy"><h2>How to sit the 60 minutes</h2><div class="cards">
+  <div class="card"><span class="tag">Order</span><h3>Start where you're fastest</h3><ul class="f"><li>A common order: GA (8–10 min) → English (12 min) → Reasoning (15 min) → Quant (20 min).</li><li>Keep 5 min for marked questions.</li><li>Skip anything past 60 seconds on the first pass.</li></ul></div>
+  <div class="card"><span class="tag">Negative marking</span><h3>When to guess</h3><ul class="f"><li>A wrong answer costs a quarter of a right one.</li><li>If you can cut 2 options, guessing between the other 2 pays off on average.</li><li>Blind guessing across all 4: skip it.</li></ul></div>
+  <div class="card"><span class="tag">Daily rhythm</span><h3>6–7 focused hours</h3><ul class="f"><li>Morning: Quant + tables drill.</li><li>Afternoon: Reasoning + English.</li><li>Evening: GA, then today's important questions.</li><li>Sleep 7 hours.</li></ul></div>
+  <div class="card"><span class="tag">Exam week</span><h3>Before your slot</h3><ul class="f"><li>Download the admit card from ssc.gov.in (2–3 days before).</li><li>Carry photo ID matching your form.</li><li>No new topics in the last 2 days.</li></ul></div>
+</div></section>
+</div></main>
+
+<script>
+{
+const S={get(k,d){try{return JSON.parse(localStorage.getItem('chsl_'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('chsl_'+k,JSON.stringify(v))}catch(e){}window.chslSync&&window.chslSync()}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const SUB=["Quant","Reasoning","English","GA"];
+const P=[
+["Number system, divisibility, LCM/HCF","Analogy, classification (odd one out)","Parts of speech, subject-verb agreement","Ancient history: Indus, Vedic, Buddhism, Mauryas"],
+["Simplification, BODMAS, surds & indices","Number & letter series","Tenses + spotting the error","Medieval history: Delhi Sultanate, Mughals"],
+["Percentage","Coding-decoding","Synonyms & antonyms (top 100)","Modern history 1757–1857"],
+["Profit, loss & discount","Blood relations","Fill in the blanks, prepositions","Freedom struggle 1857–1947"],
+["Ratio, proportion, partnership","Direction & distance","One-word substitution","Constitution: Preamble, Fundamental Rights"],
+["Average, ages","Order & ranking, comparison","Idioms & phrases","Parliament, President, PM, Judiciary"],
+["Revise Days 1–6 + tables 1–12","Revise Days 1–6","Revise Days 1–6","Mixed revision test below, then analyse"],
+["Simple & compound interest","Syllogism","Active & passive voice","Indian geography: rivers, soils"],
+["Time & work, pipes & cisterns","Mathematical operations, classification","Direct & indirect speech","World geography + solar system"],
+["Speed, time & distance","Calendar & clock","Sentence improvement","Physics: units, motion, light, sound"],
+["Mensuration 2D (area, perimeter)","Mirror images, letter symmetry","Para jumbles","Chemistry: elements, acids, everyday chemistry"],
+["Mensuration 3D","Dice, number series, counting figures","Cloze test","Biology: human body, vitamins, diseases"],
+["Algebra identities + trigonometry basics","Missing number, matrix","Vocabulary in context, comprehension","Economy: RBI, GST, budget terms"],
+["Data interpretation (tables, bar, pie)","Mixed reasoning","Spelling","Sports, awards + current affairs (last 6 months)"],
+["Full mock #1 (60 min) + 1 hour analysis","Redo every wrong question","Note your weakest topic","Current affairs + static GK revision"],
+["Full mock #2 + analysis","Weak topic #1 drill","Vocab revision","Important days, books & authors"],
+["Full mock #3 + analysis","Weak topic #2 drill","Error spotting drill","History quick revision"],
+["Full mock #4 + analysis","Speed drill: 25 reasoning Qs in 15 min","Idioms + one-word revision","Polity + geography quick revision"],
+["Full mock #5 + analysis","Quant formulas + tables revision","Grammar rules revision","Science quick revision"],
+["Full mock #6 (same time as your shift)","Light revision only","Light revision only","Current affairs final pass"],
+["Rest day: 1 sectional only","Check admit card, ID, route to centre","Sleep early","You've done the work. Go get it."]];
+// Daily important questions: [subject, question, options, answer index, explanation]
+const D={
+1:[["Quant","HCF of 36 and 48 is:",["6","12","18","24"],1,"36 = 2²·3², 48 = 2⁴·3 → HCF = 2²·3 = 12"],
+["Quant","LCM of 8, 12 and 15 is:",["60","120","180","240"],1,"2³·3·5 = 120"],
+["Quant","Which number is divisible by 11?",["2457","2547","2475","2745"],2,"Alternate digit sum: 2 − 4 + 7 − 5 = 0, so 2475 ÷ 11 = 225"],
+["Reasoning","Doctor : Hospital :: Teacher : ?",["Student","School","Book","Class"],1,"Place of work"],
+["Reasoning","Find the odd one: Apple, Mango, Potato, Banana",["Apple","Mango","Potato","Banana"],2,"Potato is a vegetable"],
+["Reasoning","4 : 16 :: 7 : ?",["28","49","42","56"],1,"Square of the number"],
+["English","The team ___ playing well this season.",["is","are","were","have"],0,"A collective noun acting as one unit takes a singular verb"],
+["English","In 'She sings beautifully', the word 'beautifully' is a/an:",["Adjective","Adverb","Noun","Verb"],1,"It describes how she sings"],
+["GA","The Harappan site Lothal is in:",["Rajasthan","Punjab","Gujarat","Haryana"],2,"Famous for its dockyard"],
+["GA","The Third Buddhist Council was held under:",["Ajatashatru","Kanishka","Ashoka","Kalashoka"],2,"At Pataliputra"]],
+2:[["Quant","12 + 18 ÷ 3 × 2 − 4 = ?",["16","20","24","6"],1,"BODMAS: 18 ÷ 3 = 6, × 2 = 12; 12 + 12 − 4 = 20"],
+["Quant","2⁵ × 2³ ÷ 2⁴ = ?",["8","16","32","64"],1,"2^(5 + 3 − 4) = 2⁴ = 16"],
+["Quant","√0.0081 = ?",["0.9","0.09","0.009","0.81"],1,"0.09 × 0.09 = 0.0081"],
+["Reasoning","5, 11, 23, 47, ?",["94","95","96","93"],1,"× 2 + 1 each time"],
+["Reasoning","Z, X, V, T, ?",["S","R","Q","P"],1,"Back 2 letters each time"],
+["Reasoning","3, 9, 27, 81, ?",["162","243","324","729"],1,"× 3 each time"],
+["English","I ___ him at the station yesterday.",["see","seen","saw","have seen"],2,"'Yesterday' needs simple past"],
+["English","Find the error: She has went to the market.",["She","has went","to the","market"],1,"Correct: has gone"],
+["GA","Construction of the Qutub Minar was started by:",["Iltutmish","Qutb-ud-din Aibak","Alauddin Khalji","Balban"],1,"Completed by Iltutmish"],
+["GA","The First Battle of Panipat (1526) was between Babur and:",["Hemu","Rana Sanga","Ibrahim Lodi","Sher Shah"],2,""]],
+3:[["Quant","35% of 240 = ?",["72","84","96","80"],1,"0.35 × 240 = 84"],
+["Quant","A earns 25% more than B. B earns less than A by:",["25%","20%","15%","30%"],1,"25 ÷ 125 × 100 = 20%"],
+["Quant","A population of 10,000 grows 10% a year. After 2 years it is:",["12,000","12,100","11,000","12,210"],1,"10,000 × 1.1 × 1.1"],
+["Reasoning","If PEN is coded QFO, INK is coded:",["JOL","JNL","HOL","JOM"],0,"Each letter +1"],
+["Reasoning","If MANGO is coded OCPIQ, APPLE is coded:",["CRRNG","BQQMF","CRRMG","CQQNG"],0,"Each letter +2"],
+["Reasoning","If sky = sea, sea = water, water = air, where do fish live?",["Sea","Water","Air","Sky"],2,"Fish live in water, and water is called 'air'"],
+["English","Synonym of DILIGENT:",["Lazy","Hardworking","Clever","Careless"],1,""],
+["English","Antonym of OPTIMISTIC:",["Hopeful","Pessimistic","Cheerful","Positive"],1,""],
+["GA","The Permanent Settlement (1793) was introduced by:",["Lord Wellesley","Lord Cornwallis","Lord Dalhousie","Warren Hastings"],1,"In Bengal"],
+["GA","The Doctrine of Lapse is linked with:",["Lord Dalhousie","Lord Curzon","Lord Ripon","Lord Canning"],0,""]],
+4:[["Quant","Cost ₹800, loss 15%. Selling price:",["₹680","₹700","₹720","₹920"],0,"800 × 0.85"],
+["Quant","Marked price ₹1,200, discount 25%. Selling price:",["₹950","₹900","₹875","₹300"],1,"1200 × 0.75"],
+["Quant","The selling price of 10 items equals the cost price of 12. Profit %:",["16.67%","20%","25%","12%"],1,"Profit 2 on cost 10 = 20%"],
+["Reasoning","A man says, 'She is the daughter of my mother's only son.' She is his:",["Sister","Niece","Daughter","Cousin"],2,"His mother's only son is himself"],
+["Reasoning","A is B's father. C is B's sister. D is A's wife. D is C's:",["Aunt","Mother","Sister","Grandmother"],1,""],
+["Reasoning","Riya says, 'He is the son of my father's only son.' He is Riya's:",["Brother","Son","Nephew","Cousin"],2,"Her father's only son is her brother; his son is her nephew"],
+["English","He is good ___ maths.",["in","at","on","with"],1,""],
+["English","She was born ___ 15 August.",["in","at","on","by"],2,"'On' for dates"],
+["GA","The Jallianwala Bagh massacre took place in:",["1915","1919","1922","1930"],1,"13 April 1919, Amritsar"],
+["GA","The Quit India Movement was launched in:",["1930","1942","1920","1947"],1,"8 August 1942"]],
+5:[["Quant","A : B = 2 : 3 and B : C = 4 : 5. A : B : C = ?",["8 : 12 : 15","2 : 3 : 5","4 : 6 : 5","8 : 12 : 10"],0,"Make B equal: 8 : 12 and 12 : 15"],
+["Quant","₹1,200 is shared in the ratio 1 : 2 : 3. The largest share is:",["₹400","₹500","₹600","₹800"],2,"1200 × 3/6"],
+["Quant","Mean proportional of 4 and 16:",["8","10","12","6"],0,"√(4 × 16) = 8"],
+["Reasoning","Ram walks 5 km north, turns right and walks 3 km, turns right and walks 5 km. How far is he from the start?",["3 km","5 km","8 km","13 km"],0,"He ends 3 km east of the start"],
+["Reasoning","Facing east, you turn 90° anticlockwise. You now face:",["South","North","West","East"],1,""],
+["Reasoning","At 7 am a man's shadow falls to his right. He is facing:",["North","South","East","West"],1,"Morning shadow points west; west on the right means facing south"],
+["English","One who cannot read or write:",["Ignorant","Illiterate","Innocent","Illegible"],1,""],
+["English","A place where birds are kept:",["Aquarium","Aviary","Apiary","Zoo"],1,"Apiary is for bees"],
+["GA","How many Fundamental Rights does the Constitution now list?",["5","6","7","8"],1,"Right to Property was removed in 1978"],
+["GA","'Socialist' and 'Secular' were added to the Preamble by the:",["42nd Amendment","44th Amendment","1st Amendment","73rd Amendment"],0,"1976"]],
+6:[["Quant","The average of 5 numbers is 20. Remove one and the average becomes 18. The removed number is:",["20","24","28","30"],2,"100 − 4 × 18 = 28"],
+["Quant","A father is 3 times his son's age. Their ages add up to 48. The son is:",["10","12","14","16"],1,"4x = 48"],
+["Quant","The average of 7 consecutive numbers is 20. The largest is:",["22","23","24","26"],1,"Middle is 20, so 17 to 23"],
+["Reasoning","In a row of 40, Ravi is 15th from the left. From the right he is:",["25th","26th","24th","27th"],1,"40 − 15 + 1"],
+["Reasoning","A is taller than B, C is taller than A, D is shorter than B. Tallest is:",["A","B","C","D"],2,"C > A > B > D"],
+["Reasoning","Sita is 10th from the top and 20th from the bottom in a class. Number of students:",["30","29","28","31"],1,"10 + 20 − 1"],
+["English","Meaning of 'a piece of cake':",["Very easy","A reward","A small amount","Delicious"],0,""],
+["English","Meaning of 'once in a blue moon':",["Every night","Very rarely","At midnight","Suddenly"],1,""],
+["GA","Minimum age to become President of India:",["25","30","35","40"],2,""],
+["GA","The ex-officio Chairman of the Rajya Sabha is the:",["President","Vice-President","Prime Minister","Speaker"],1,""]],
+8:[["Quant","Compound interest on ₹10,000 at 10% a year for 2 years:",["₹2,000","₹2,100","₹2,200","₹1,100"],1,"10,000 × 1.21 − 10,000"],
+["Quant","A sum doubles in 8 years at simple interest. The rate is:",["10%","12.5%","8%","15%"],1,"100% in 8 years = 12.5% a year"],
+["Quant","SI of ₹600 on ₹2,000 for 3 years. Rate:",["8%","10%","12%","15%"],1,"600 × 100 / (2000 × 3)"],
+["Reasoning","All cats are dogs. All dogs are birds. I: All cats are birds. II: All birds are cats.",["Only I follows","Only II follows","Both follow","Neither follows"],0,""],
+["Reasoning","Some pens are books. All books are bags. I: Some pens are bags. II: All bags are pens.",["Only I follows","Only II follows","Both follow","Neither follows"],0,""],
+["Reasoning","No man is a tree. All trees are green. I: No man is green. II: Some green things are trees.",["Only I follows","Only II follows","Both follow","Neither follows"],1,"Men could still be green; II is a valid conversion"],
+["English","Passive of 'They are building a bridge':",["A bridge was built by them","A bridge is being built by them","A bridge is built by them","A bridge has been built by them"],1,"Present continuous → is being + past participle"],
+["English","Passive of 'Who wrote this book?':",["By whom was this book written?","Who was written this book?","By whom this book was written?","Whom was this book written?"],0,""],
+["GA","The longest river of peninsular India:",["Krishna","Godavari","Narmada","Kaveri"],1,"Also called Dakshin Ganga"],
+["GA","Black soil is best suited for:",["Rice","Tea","Cotton","Wheat"],2,"Also called regur or cotton soil"]],
+9:[["Quant","A finishes a job in 12 days, B in 24 days. Together:",["6 days","8 days","9 days","18 days"],1,"1/12 + 1/24 = 1/8"],
+["Quant","10 men finish a job in 15 days. 15 men take:",["10 days","12 days","8 days","22.5 days"],0,"150 man-days ÷ 15"],
+["Quant","A pipe fills a tank in 6 h, another empties it in 9 h. Both open, it fills in:",["15 h","18 h","12 h","3 h"],1,"1/6 − 1/9 = 1/18"],
+["Reasoning","If '+' means '×' and '×' means '+', then 4 + 5 × 3 = ?",["27","23","19","35"],1,"4 × 5 + 3 = 23"],
+["Reasoning","Odd one out: Mercury, Venus, Moon, Mars",["Mercury","Venus","Moon","Mars"],2,"Moon is a satellite"],
+["Reasoning","If 9 − 3 = 12 and 8 − 2 = 10, then 7 − 5 = ?",["2","12","35","10"],1,"'−' means '+'"],
+["English","He said, 'I am busy.' Indirect speech:",["He said that he is busy","He said that he was busy","He said that I was busy","He told he was busy"],1,""],
+["English","She said to me, 'Close the door.' Indirect speech:",["She told me to close the door","She said me close the door","She told that close the door","She asked me that close the door"],0,""],
+["GA","The planet known as the Red Planet:",["Venus","Jupiter","Mars","Mercury"],2,""],
+["GA","The largest ocean:",["Atlantic","Indian","Pacific","Arctic"],2,""]],
+10:[["Quant","72 km/h in m/s is:",["18","20","24","25"],1,"72 × 5/18"],
+["Quant","A car covers 240 km in 4 hours. Speed:",["50 km/h","60 km/h","70 km/h","80 km/h"],1,""],
+["Quant","Going at 40 km/h and returning at 60 km/h, the average speed is:",["50 km/h","48 km/h","45 km/h","52 km/h"],1,"2 × 40 × 60 / 100"],
+["Reasoning","1 January 2026 was a Thursday. 1 February 2026 was a:",["Saturday","Sunday","Monday","Friday"],1,"31 days = 4 weeks + 3 days"],
+["Reasoning","Angle between the clock hands at 3:00:",["60°","90°","120°","75°"],1,""],
+["Reasoning","Angle between the clock hands at 3:30:",["75°","90°","60°","105°"],0,"|30 × 3 − 5.5 × 30| = 75°"],
+["English","Improve: He is senior than me.",["senior to me","more senior than me","senior from me","No improvement"],0,"Senior, junior, superior take 'to'"],
+["English","Improve: I am looking forward to meet you.",["to meeting you","for meeting you","to meet with you","No improvement"],0,"'Look forward to' + -ing"],
+["GA","SI unit of force:",["Joule","Newton","Pascal","Watt"],1,""],
+["GA","Speed of light in vacuum is about:",["3 × 10⁸ m/s","3 × 10⁶ m/s","3 × 10⁵ m/s","340 m/s"],0,"340 m/s is sound in air"]],
+11:[["Quant","Perimeter of a 12 cm × 8 cm rectangle:",["20 cm","40 cm","96 cm","48 cm"],1,"2(12 + 8)"],
+["Quant","Area of a triangle with base 10 cm and height 6 cm:",["60 cm²","30 cm²","16 cm²","32 cm²"],1,"½ × 10 × 6"],
+["Quant","A square's diagonal is 10 cm. Its area:",["100 cm²","50 cm²","25 cm²","40 cm²"],1,"d²/2"],
+["Reasoning","A clock shows 3:15. Its mirror image shows:",["9:45","8:45","9:15","8:15"],1,"11:60 − 3:15"],
+["Reasoning","A clock shows 10:20. Its mirror image shows:",["1:40","2:40","1:20","2:20"],0,"11:60 − 10:20"],
+["Reasoning","Which letters look the same in a vertical mirror?",["A, H, M","B, C, D","E, F, G","J, K, L"],0,""],
+["English","Arrange: P he went to the market; Q he bought vegetables; R he woke up early; S he cooked lunch",["RPQS","PRQS","RQPS","QRPS"],0,""],
+["English","Arrange: P the seed was planted; Q it grew into a tree; R it sprouted; S it bore fruit",["PQRS","PRQS","RPQS","PRSQ"],1,""],
+["GA","Chemical formula of common salt:",["KCl","NaCl","NaOH","CaCl₂"],1,""],
+["GA","pH of pure water at 25 °C:",["0","7","14","5"],1,""]],
+12:[["Quant","Volume of a cube of side 5 cm:",["25 cm³","125 cm³","150 cm³","100 cm³"],1,""],
+["Quant","Volume of a cylinder, r = 7 cm, h = 10 cm (π = 22/7):",["1,540 cm³","440 cm³","1,450 cm³","770 cm³"],0,"22/7 × 49 × 10"],
+["Quant","Total surface area of a cube of side 4 cm:",["64 cm²","96 cm²","48 cm²","16 cm²"],1,"6 × 16"],
+["Reasoning","On a standard die, the face opposite 2 is:",["3","4","5","6"],2,"Opposite faces add up to 7"],
+["Reasoning","3, 7, 15, 31, ?",["47","62","63","64"],2,"× 2 + 1"],
+["Reasoning","A triangle has one line drawn from its top corner to the base. Number of triangles:",["2","3","4","5"],1,"Two small + one whole"],
+["English","He was so tired that he ___ asleep at once.",["fall","fell","fallen","falls"],1,""],
+["English","Despite the rain, the match ___.",["continued","stopped","continue","was continue"],0,"'Despite' signals contrast"],
+["GA","The largest organ of the human body:",["Liver","Skin","Brain","Lungs"],1,""],
+["GA","The universal donor blood group:",["AB positive","O negative","A positive","B negative"],1,""]],
+13:[["Quant","If a = 5 and b = 3, (a + b)² − (a − b)² = ?",["60","64","30","16"],0,"= 4ab"],
+["Quant","If x − 1/x = 4, then x² + 1/x² = ?",["16","18","14","20"],1,"(x − 1/x)² + 2"],
+["Quant","sin 30° + cos 60° = ?",["0","1","½","√3"],1,"½ + ½"],
+["Reasoning","2, 5, 10, 17, 26, ?",["35","36","37","38"],2,"n² + 1"],
+["Reasoning","Rows: 2 3 6 | 4 5 20 | 3 6 ?",["9","18","12","24"],1,"Third = first × second"],
+["Reasoning","11, 13, 17, 19, 23, ?",["25","27","29","31"],2,"Prime numbers"],
+["English","'The speech was so verbose that people left.' Verbose means:",["Using too many words","Very loud","Very short","Rude"],0,""],
+["English","Meaning of AMELIORATE:",["Worsen","Improve","Ignore","Delay"],1,""],
+["GA","GST came into force on:",["1 April 2017","1 July 2017","1 January 2018","8 November 2016"],1,""],
+["GA","The Reserve Bank of India was set up in:",["1935","1947","1949","1950"],0,"Nationalised in 1949"]],
+14:[["Quant","Sales (₹ lakh): 2021 = 40, 2022 = 50, 2023 = 60. Growth from 2022 to 2023:",["10%","20%","25%","15%"],1,"10 ÷ 50"],
+["Quant","Same data: average yearly sales:",["45","50","55","60"],1,"150 ÷ 3"],
+["Quant","A pie chart shows 25% of ₹8,000 spent on food. Amount:",["₹1,500","₹2,000","₹2,500","₹3,000"],1,""],
+["Reasoning","Odd one out: 121, 144, 169, 196, 200",["144","169","196","200"],3,"200 is not a perfect square"],
+["Reasoning","AZ, BY, CX, ?",["DW","DV","EW","DX"],0,""],
+["Reasoning","3, 6, 18, 72, ?",["144","288","360","216"],2,"× 2, × 3, × 4, × 5"],
+["English","Choose the correct spelling:",["Neccessary","Necessary","Necesary","Neccesary"],1,"One c, double s"],
+["English","Choose the correct spelling:",["Embarass","Embarrass","Embaras","Emmbarrass"],1,"Double r, double s"],
+["GA","The first Indian to win an individual Olympic gold medal:",["Neeraj Chopra","Abhinav Bindra","Leander Paes","Milkha Singh"],1,"Beijing 2008, shooting"],
+["GA","The Bharat Ratna was first awarded in:",["1950","1954","1962","1947"],1,""]]};
+const EXTRA=[
+["Quant","Successive discounts of 20% and 10% equal one discount of:",["30%","28%","25%","32%"],1,"20 + 10 − 2 = 28%"],
+["Quant","A 150 m train at 54 km/h passes a pole in:",["9 s","10 s","12 s","15 s"],1,"15 m/s"],
+["Reasoning","If today is Monday, the day after 61 days is:",["Friday","Saturday","Sunday","Thursday"],1,"61 = 8 weeks + 5"],
+["Reasoning","A, C, F, J, ?",["N","O","P","M"],1,"+2, +3, +4, +5"],
+["English","One who knows everything:",["Omnipotent","Omnipresent","Omniscient","Optimist"],2,""],
+["English","She has been living here ___ 2015.",["for","since","from","by"],1,""],
+["GA","Article 21 protects:",["Equality","Life and personal liberty","Religion","Education only"],1,""],
+["GA","The Battle of Plassey was fought in:",["1757","1764","1857","1761"],0,""],
+["GA","The Constitution was adopted on:",["26 Jan 1950","26 Nov 1949","15 Aug 1947","26 Jan 1949"],1,"In force 26 Jan 1950"],
+["GA","Scurvy is caused by lack of vitamin:",["A","B12","C","D"],2,""]];
+const ALL=[].concat(...Object.values(D),EXTRA);
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffled(arr,seed){const r=rng(seed);return arr.map(v=>[r(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
+function dayQs(d){if(D[d])return D[d];const upto=d===7?[1,2,3,4,5,6]:Object.keys(D).map(Number);const pool=[].concat(...upto.map(k=>D[k]),d===7?[]:EXTRA);
+ const out=[];for(const s of SUB)out.push(...shuffled(pool.filter(q=>q[0]===s),d*97).slice(0,5));return out}
+// Generic quiz renderer
+function quiz(el,qs,state,save){let r=0,w=0;if(state.sub)qs.forEach((q,i)=>{if(state.ans[i]===q[3])r++;else if(state.ans[i]!=null)w++});
+ el.innerHTML=(state.sub?`<div class="q"><div class="score">${r*2-w*.5} / ${qs.length*2}</div><p class="muted" style="font-weight:400">${r} right, ${w} wrong, ${qs.length-r-w} skipped. Negative marks lost: ${w*.5}.</p><button data-redo="1">Try again</button></div>`:'')+
+ qs.map((q,i)=>`<div class="q"><span class="tag">${q[0]}</span><p>${i+1}. ${esc(q[1])}</p>${q[2].map((o,j)=>{let c=state.ans[i]===j?'sel':'';if(state.sub){if(j===q[3])c+=' right';else if(state.ans[i]===j)c+=' wrong'}return `<button class="opt ${c}" data-q="${i}" data-o="${j}" ${state.sub?'disabled':''}><span class="o">${'ABCD'[j]}</span>${esc(o)}</button>`}).join('')}${state.sub&&q[4]?`<div class="ex">${esc(q[4])}</div>`:''}</div>`).join('')+
+ (state.sub?'':'<p style="margin-top:16px"><button class="p" data-sub="1">Submit answers</button></p>');
+ el.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.sub){state.sub=true;save(state,r);quiz(el,qs,state,save);el.scrollIntoView({behavior:'smooth'})}
+  else if(b.dataset.redo){state.sub=false;state.ans=qs.map(()=>null);save(state);quiz(el,qs,state,save)}
+  else if(b.dataset.q!=null&&!state.sub){const i=+b.dataset.q,o=+b.dataset.o;state.ans[i]=state.ans[i]===o?null:o;save(state);quiz(el,qs,state,save)}}}
+// Days & tasks (5 tasks: 4 subjects + daily questions)
+let done=S.get('done',{});const key=(d,i)=>d+'_'+i;
+const dayCount=d=>[0,1,2,3,4].filter(i=>done[key(d,i)]).length;
+let cur=Math.min(21,Math.max(1,S.get('cur',1)));
+function drawGrid(){$('grid').innerHTML=P.map((_,d)=>{const c=dayCount(d+1);return `<button class="bub ${c===5?'done':c?'half':''} ${d+1===cur?'now':''}" data-d="${d+1}" aria-label="Day ${d+1}, ${c} of 5 done">${d+1}</button>`}).join('');
+ $('pct').textContent=Math.round(Object.values(done).filter(Boolean).length/105*100)+'% filled'}
+$('grid').onclick=e=>{const b=e.target.closest('.bub');if(b)go(+b.dataset.d)};
+function go(d){cur=d;S.set('cur',cur);if(location.hash!=='#today')location.hash='today';render();scrollTo({top:$('tdh').getBoundingClientRect().top+scrollY-80})}
+function drawToday(){const p=P[cur-1];$('tdh').textContent='Day '+cur+' of 21';$('tdbar').style.width=dayCount(cur)/5*100+'%';
+ const hrs=['~2 hrs: concept, then 30 questions','~1.5 hrs: concept, then 30 questions','~1 hr: rules, then 25 questions','~1 hr: notes + 50 quick MCQs'];
+ $('tdcards').innerHTML=p.map((t,i)=>`<div class="card"><span class="tag">${SUB[i]}</span><label class="task ${done[key(cur,i)]?'d':''}"><input type="checkbox" data-i="${i}" ${done[key(cur,i)]?'checked':''}><span>${esc(t)}</span></label><p class="note">${hrs[i]}</p></div>`).join('')+
+ `<div class="card"><span class="tag">Daily</span><label class="task ${done[key(cur,4)]?'d':''}"><input type="checkbox" data-i="4" ${done[key(cur,4)]?'checked':''}><span>Solve today's important questions + 2 tables, 5 squares, 5 cubes</span></label><p class="note">Ticks itself when you submit the questions below.</p></div>`;
+ const qs=dayQs(cur);$('iqn').textContent=(D[cur]?'10 questions on today\'s topics':'20 mixed questions from everything so far')+'. Answer, submit, then read every explanation, even for the ones you got right.';
+ const st=S.get('qa_'+cur,null)||{ans:qs.map(()=>null),sub:false};
+ quiz($('iq'),qs,st,(s,r)=>{S.set('qa_'+cur,s);if(s.sub&&!done[key(cur,4)]){done[key(cur,4)]=true;S.set('done',done);drawGrid();$('tdbar').style.width=dayCount(cur)/5*100+'%';const c=$('tdcards').querySelector('[data-i="4"]');if(c){c.checked=true;c.parentNode.classList.add('d')}}})}
+$('tdcards').onchange=e=>{const i=e.target.dataset.i;if(i==null)return;done[key(cur,i)]=e.target.checked;S.set('done',done);render()};
+$('prev').onclick=()=>go(Math.max(1,cur-1));$('next').onclick=()=>go(Math.min(21,cur+1));
+function drawPlan(){$('plancards').innerHTML=P.map((p,d)=>`<div class="card" style="cursor:pointer" data-d="${d+1}"><div class="row" style="justify-content:space-between"><h3>Day ${d+1}</h3><span class="tag">${dayCount(d+1)}/5</span></div><ul class="f">${p.map((t,i)=>`<li><b>${SUB[i]}:</b> ${esc(t)}</li>`).join('')}<li><b>Questions:</b> ${D[d+1]?'10 on these topics':'20 mixed'}</li></ul></div>`).join('')}
+$('plancards').onclick=e=>{const c=e.target.closest('[data-d]');if(c)go(+c.dataset.d)};
+const exd=$('exd');exd.value=S.get('exam','2026-12-17');exd.onchange=()=>{S.set('exam',exd.value);drawCount()};
+function drawCount(){const ms=new Date(exd.value+'T09:00:00')-new Date();const d=Math.max(0,Math.floor(ms/864e5)),h=Math.max(0,Math.floor(ms/36e5)%24);
+ $('count').innerHTML=`<div class="box"><b>${d}</b><span>days</span></div><div class="box"><b>${h}</b><span>hours</span></div><div class="box"><b>${Object.values(done).filter(Boolean).length}</b><span>of 105 tasks</span></div>`}
+// Tables
+const rng20=[...Array(20)].map((_,i)=>i+1),rng30=[...Array(30)].map((_,i)=>i+1);
+$('tbls').innerHTML=rng20.map(n=>`<div class="tb"><h3>Table of ${n}</h3>${rng20.map(k=>`<div><span>${n} × ${k}</span><b class="ans">${n*k}</b></div>`).join('')}</div>`).join('');
+$('sq').innerHTML=rng30.map(n=>`<div><span>${n}²</span><b class="ans">${n*n}</b></div>`).join('');
+$('cu').innerHTML=rng30.map(n=>`<div><span>${n}³</span><b class="ans">${(n**3).toLocaleString('en-IN')}</b></div>`).join('');
+$('hide').checked=S.get('hide',false);const setHide=()=>{$('tblwrap').classList.toggle('hide',$('hide').checked);document.querySelectorAll('.ans.show').forEach(a=>a.classList.remove('show'))};setHide();
+$('hide').onchange=()=>{S.set('hide',$('hide').checked);setHide()};
+$('tblwrap').onclick=e=>{const a=e.target.closest('.ans');if(a&&$('hide').checked)a.classList.toggle('show')};
+let dq=null,dl=0,dtk=null,dc=0,dn=0;
+function nextDrill(){const k=$('dk').value,t=k==='m'?'tsc'[Math.floor(Math.random()*3)]:k,R=m=>1+Math.floor(Math.random()*m);
+ if(t==='t'){const a=R(19)+1,b=R(19)+1;dq=[`${a} × ${b}`,a*b]}else if(t==='s'){const a=R(30);dq=[`${a}²`,a*a]}else{const a=R(30);dq=[`${a}³`,a**3]}
+ $('dq').textContent=dq[0]+' = ?';$('da').value='';$('da').focus()}
+$('dgo').onclick=()=>{dc=0;dn=0;dl=60;$('dr').textContent='';clearInterval(dtk);dtk=setInterval(()=>{dl--;$('dt').textContent=dl+'s';if(dl<=0)endDrill()},1000);$('dt').textContent='60s';nextDrill()};
+function endDrill(){clearInterval(dtk);dtk=null;dq=null;$('dt').textContent='';$('dq').textContent=`${dc} right of ${dn}`;const k='best_'+$('dk').value,b=S.get(k,0);if(dc>b)S.set(k,dc);showBest()}
+function showBest(){const k=$('dk').value;$('dbest').textContent='Your best for this drill: '+S.get('best_'+k,0)+' right in 60 seconds.'}
+$('dk').onchange=showBest;showBest();
+$('df').onsubmit=e=>{e.preventDefault();if(!dq||!dtk)return;const v=parseInt($('da').value.replace(/[^0-9]/g,''),10);dn++;if(v===dq[1]){dc++;$('dr').textContent='Correct'}else $('dr').textContent=`${dq[0]} = ${dq[1]}`;nextDrill()};
+// Random practice
+let set=[],st2=null,tick=null,left=0;
+$('start').onclick=()=>{const s=$('sec').value;set=shuffled(ALL.filter(q=>s==='all'||q[0]===s),Date.now()%1e6).slice(0,10);st2={ans:set.map(()=>null),sub:false};left=set.length*36;
+ clearInterval(tick);tick=setInterval(()=>{left--;$('tm').textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} left`;if(left<=0){clearInterval(tick);st2.sub=true;$('tm').textContent='Time up';run()}},1000);run()};
+function run(){quiz($('quiz'),set,st2,s=>{if(s.sub){clearInterval(tick);$('tm').textContent=''}})}
+$('quiz').innerHTML=`<p class="note" style="margin-top:14px">Bank: ${ALL.length} questions written for this page.</p>`;
+// Mocks
+let M=S.get('mocks',[]);$('md').value=new Date().toISOString().slice(0,10);
+$('mf').onsubmit=e=>{e.preventDefault();const v=['m1','m2','m3','m4'].map(id=>parseFloat($(id).value));if(v.some(isNaN))return;
+ M.push({d:$('md').value,s:v});M.sort((a,b)=>a.d<b.d?-1:1);S.set('mocks',M);['m1','m2','m3','m4'].forEach(id=>$(id).value='');drawM()};
+$('mt').onclick=e=>{const b=e.target.closest('[data-x]');if(b){M.splice(+b.dataset.x,1);S.set('mocks',M);drawM()}};
+function drawM(){const n=['Reasoning','Quant','English','GA'];
+ $('mt').innerHTML=M.map((m,i)=>`<tr><td>${esc(m.d)}</td>${m.s.map(x=>`<td>${esc(x)}</td>`).join('')}<td><b>${esc(m.s.reduce((a,b)=>a+b,0))}</b></td><td><button data-x="${i}">Remove</button></td></tr>`).join('')||'<tr><td colspan="7" class="muted">No mocks yet. Your first full mock is on Day 15.</td></tr>';
+ if(!M.length){$('mstat').innerHTML='';return}
+ const avg=n.map((_,k)=>M.reduce((a,m)=>a+m.s[k],0)/M.length),wk=avg.indexOf(Math.min(...avg)),best=Math.max(...M.map(m=>m.s.reduce((a,b)=>a+b,0)));
+ $('mstat').innerHTML=`<div class="cards"><div class="card"><span class="tag">Best total</span><div class="score">${best}</div></div><div class="card"><span class="tag">Weakest section</span><div class="score" style="font-size:32px">${n[wk]}</div><p class="note">Average ${avg[wk].toFixed(1)} / 50</p></div>${n.map((s,k)=>`<div class="card"><b>${s}</b><div class="bar" style="margin-top:8px"><i style="width:${Math.max(0,avg[k])/50*100}%"></i></div><p class="note">avg ${avg[k].toFixed(1)} / 50</p></div>`).join('')}</div>`}
+// Revision
+const R=[["Quant","Percent & profit",["Profit % = Profit ÷ CP × 100","Successive % a, b: a + b + ab/100","SP = CP × (100 + P%)/100","Discount is always on marked price"]],
+["Quant","Interest",["SI = P × R × T / 100","CI amount = P(1 + R/100)ᵀ","CI − SI for 2 years = P(R/100)²"]],
+["Quant","Time, speed, work",["km/h → m/s: × 5/18","Train past a pole: its own length; past a platform: both lengths","Together: 1/A + 1/B per day","Average speed (equal distances) = 2xy/(x + y)"]],
+["Quant","Algebra & trig",["(a + b)² = a² + 2ab + b²","a³ + b³ = (a + b)(a² − ab + b²)","sin²θ + cos²θ = 1","sin 30° = cos 60° = ½, tan 45° = 1"]],
+["Quant","Mensuration",["Circle: πr², 2πr","Cylinder: πr²h","Cone: ⅓πr²h","Sphere: 4/3 πr³, surface 4πr²"]],
+["Reasoning","Common traps",["Left/right from the person's view, not yours","Mirror clock time = 11:60 − shown time","Ordinary year shifts the weekday by 1, leap year by 2","Rank: total = left + right − 1"]],
+["English","Grammar rules that repeat",["'Since' + point of time, 'for' + duration","Each / every / either + singular verb","Senior, junior, superior + 'to'","'Look forward to' + -ing"]],
+["GA","Polity quick list",["Art 14 equality, 17 untouchability, 21 life, 32 remedies","Art 51A Fundamental Duties","Art 352 national, 356 state, 360 financial emergency","Adopted 26 Nov 1949, in force 26 Jan 1950"]],
+["GA","Science quick list",["Vit A night blindness, B1 beriberi, C scurvy, D rickets","Pitch → frequency; loudness → amplitude","Hardest natural substance: diamond","Insulin is made in the pancreas"]]];
+$('rev').innerHTML=R.map(r=>`<div class="card"><span class="tag">${r[0]}</span><h3>${esc(r[1])}</h3><ul class="f">${r[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+// Routing
+const views=['today','plan','tables','practice','mocks','revise','strategy'];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'today';
+ document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v))}
+function render(){drawGrid();drawToday();drawPlan();drawCount()}
+addEventListener('hashchange',route);route();render();drawM();setInterval(drawCount,60000);
+}
+</script>
+<script type="module" src="auth.js"></script>
+</body>
+</html>
